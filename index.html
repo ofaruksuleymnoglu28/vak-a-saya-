@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vakıa Süresi Sayaç</title>
+    <style>
+        :root {
+            --bg: #1e1e2f;
+            --text: #ffffff;
+            --btn: #5a5af0;
+            --btn-hover: #7878ff;
+        }
+        .light {
+            --bg: #f2f2f7;
+            --text: #222;
+            --btn: #4a4ae0;
+            --btn-hover: #6a6aff;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', sans-serif;
+            transition: background 0.3s, color 0.3s;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        #sure {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 1.2rem;
+            margin: 5px;
+            border: none;
+            border-radius: 10px;
+            background-color: var(--btn);
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover {
+            background-color: var(--btn-hover);
+            transform: scale(1.05);
+        }
+        #tarih-listesi {
+            margin-top: 20px;
+            width: 80%;
+            max-width: 400px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body>
+    <h1>Vakıa Suresi Sayaç</h1>
+    <p id="sure">Okunmuş Sure: 0</p>
+
+    <div>
+        <button id="arttir">Arttır</button>
+        <button id="sifirla">Sıfırla</button>
+        <button id="tema">Tema Değiştir</button>
+        <button id="indir">Verileri İndir</button>
+    </div>
+
+    <div id="tarih-listesi"></div>
+
+    <script>
+        let sure = parseInt(localStorage.getItem('sure') || '0');
+        const sureText = document.getElementById('sure');
+        const tarihListe = document.getElementById('tarih-listesi');
+        sureText.textContent = `Okunmuş Sure: ${sure}`;
+
+        function kayitEkle() {
+            const gun = new Date().toLocaleDateString('tr-TR');
+            let tarihVeri = JSON.parse(localStorage.getItem('tarihler') || '{}');
+            tarihVeri[gun] = (tarihVeri[gun] || 0) + 1;
+            localStorage.setItem('tarihler', JSON.stringify(tarihVeri));
+            listeGuncelle();
+        }
+
+        function listeGuncelle() {
+            let tarihVeri = JSON.parse(localStorage.getItem('tarihler') || '{}');
+            tarihListe.innerHTML = '<h2>Günlük Kayıtlar</h2>';
+            for (const t in tarihVeri) {
+                tarihListe.innerHTML += `<p>${t}: ${tarihVeri[t]} kez</p>`;
+            }
+        }
+
+        listeGuncelle();
+
+        document.getElementById('arttir').addEventListener('click', () => {
+            sure++;
+            sureText.textContent = `Okunmuş Sure: ${sure}`;
+            localStorage.setItem('sure', sure);
+            kayitEkle();
+        });
+
+        document.getElementById('sifirla').addEventListener('click', () => {
+            if (!confirm("Sayaç sıfırlansın mı?")) return;
+            sure = 0;
+            localStorage.setItem('sure', sure);
+            sureText.textContent = `Okunmuş Sure: ${sure}`;
+        });
+
+        document.getElementById('tema').addEventListener('click', () => {
+            document.body.classList.toggle('light');
+        });
+
+        document.getElementById('indir').addEventListener('click', () => {
+            const veri = {
+                toplam: sure,
+                tarihler: JSON.parse(localStorage.getItem('tarihler') || '{}')
+            };
+            const blob = new Blob([JSON.stringify(veri, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "vakia_sayac_veri.json";
+            a.click();
+        });
+    </script>
+</body>
+</html>
